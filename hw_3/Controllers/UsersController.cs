@@ -18,6 +18,7 @@ namespace hw_3.Controllers
         readonly private IUserService userService;
         private readonly ILogger<UsersController> _logger;
 
+        //The assignment asks the users controller to take the password service's interface and call it: where should it be used?
         public UsersController(IUserService service, ILogger<UsersController> logger)
         {
             this.userService = service;
@@ -66,6 +67,7 @@ namespace hw_3.Controllers
             User user =await userService.Login(userLogin);
             if (user != null)
                 return CreatedAtAction(nameof(Get), user);
+            //The assignment asks login with a wrong password to return 204: what should this return instead of NotFound?
             return NotFound("שם משתמש או סיסמא אינם נכונים");
         }
 

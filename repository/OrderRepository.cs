@@ -17,6 +17,7 @@ namespace repository
         public Order AddOrder(Order order)
         {
             _dbContext.Orders.Add(order);
+            //The assignment asks all functions to use async/await: use await _dbContext.SaveChangesAsync() here
             _dbContext.SaveChanges();
             return order;
         }

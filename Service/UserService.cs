@@ -23,6 +23,7 @@ namespace Service
 
         public User AddUser(User user)
         {
+            //Is 2 the right limit? The assignment asks a weak password (score below 3) to return 400
             if (this.passwordService.CheckPasswordStrength(user.Password) < 2)
                 throw new ValidationException("The password is too weak");
             return repository.AddUser(user);
@@ -33,6 +34,7 @@ namespace Service
             return await repository.Login(userLogin);
         }
 
+        //Where is the password checked on update? The assignment asks PUT with a weak password (score below 3) to return 400
         public async Task<User> UpdateUser(int id, User userToUpdate)
         {
             return await repository.UpdateUser(id, userToUpdate);
