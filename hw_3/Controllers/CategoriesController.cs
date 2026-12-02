@@ -27,6 +27,7 @@ namespace hw_3.Controllers
 
         // GET api/<CategoriesController>/5
         [HttpGet("{id}")]
+        //The assignment asks all functions to use async/await: return Task and not a plain string
         public string Get(int id)
         {
             return "value";

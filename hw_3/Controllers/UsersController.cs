@@ -2,6 +2,7 @@
 using System.Text.Json;
 using Entity;
 using Microsoft.AspNetCore.Mvc;
+//This using isn't used in this file: you can remove it
 using Microsoft.Extensions.Configuration.UserSecrets;
 //using Microsoft.OpenApi;
 using Service;
@@ -44,6 +45,7 @@ namespace hw_3.Controllers
 
         // POST api/<LoginController>
         [HttpPost]
+        //The assignment asks all functions to use async/await: return Task<IActionResult> and await the service call
         public IActionResult Post([FromBody] User user)
         {
             try
