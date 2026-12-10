@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration.UserSecrets;
 //using Microsoft.OpenApi;
 using Service;
+using DTOs;
+using AutoMapper;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -17,38 +19,41 @@ namespace hw_3.Controllers
     {
         readonly private IUserService userService;
         private readonly ILogger<UsersController> _logger;
+        private readonly IMapper _mapper;
 
-        public UsersController(IUserService service, ILogger<UsersController> logger)
+
+
+        public UsersController(IUserService service, ILogger<UsersController> logger,IMapper mapper)
         {
             this.userService = service;
             _logger = logger;
+            this._mapper= mapper;
         }
 
-        // GET: api/<LoginController>
-        [HttpGet]
-        public IEnumerable<string> Get()
-        {
-            return new string[] { "value1", "value2" };
-        }
-
-        // GET api/<LoginController>/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<User>> Get(int id)
+        public async Task<ActionResult<UserDTOResponse>> Get(int id)
         {
             User user = await userService.GetUserById(id);
             if (user != null)
-                return CreatedAtAction(nameof(Get), user);
+            {
+                UserDTOResponse userDTOResponse = _mapper.Map<User,UserDTOResponse>(user);
+                return Ok(userDTOResponse);
+            }
             return NotFound();
         }
         
 
         // POST api/<LoginController>
         [HttpPost]
-        public IActionResult Post([FromBody] User user)
+        public IActionResult Post([FromBody] UserDtoRequest userDtoRegister)
         {
             try
             {
-                return CreatedAtAction(nameof(Get), userService.AddUser(user));
+                User user=_mapper.Map<UserDtoRequest,User>(userDtoRegister);
+                
+                UserDTOResponse userDTOResponse=_mapper.Map<User,UserDTOResponse> (userService.AddUser(user));
+
+                return CreatedAtAction(nameof(Get),new { id = userDTOResponse.userId }, userDTOResponse );
             }
             catch(ValidationException e)
             {
@@ -59,27 +64,26 @@ namespace hw_3.Controllers
 
         [HttpPost("login")]
 
-        public async Task<IActionResult> Post([FromBody] UserLogin userLogin)
+        public async Task<ActionResult<UserDTOResponseLogin>> Post([FromBody] UserDTOLogin userDTOLogin)
         {
-            _logger.LogInformation($"Login attempted with User Name {userLogin.Email} and password {userLogin.Password}");
+            _logger.LogInformation($"Login attempted with User Name {userDTOLogin.email} and password {userDTOLogin.password}");
 
-            User user =await userService.Login(userLogin);
-            if (user != null)
-                return CreatedAtAction(nameof(Get), user);
+            User user = _mapper.Map <UserDTOLogin,User> (userDTOLogin);
+
+            UserDTOResponseLogin userDTOResponse = _mapper.Map<User, UserDTOResponseLogin>(await userService.Login(user));
+            if (userDTOResponse != null)
+                return CreatedAtAction(nameof(Get), new { id = userDTOResponse.userId }, userDTOResponse);
             return NotFound("שם משתמש או סיסמא אינם נכונים");
         }
 
         // PUT api/<LoginController>/5
         [HttpPut("{id}")]
-        public async Task<ActionResult<User>> Put(int id, [FromBody] User userToUpdate)
+        public async Task<ActionResult<UserDTOResponse>> Put(int id,[FromBody] UserDtoRequest userToUpdate)
         {
-            return  CreatedAtAction(nameof(Get), await userService.UpdateUser(id,userToUpdate));
-        }
-
-        // DELETE api/<LoginController>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
+            User user=_mapper.Map<UserDtoRequest,User> (userToUpdate);
+            user.UserId = id;
+            UserDTOResponse userDTOResponse = _mapper.Map<User, UserDTOResponse>(await userService.UpdateUser(user));
+            return  Ok(userDTOResponse);
         }
     }
 }

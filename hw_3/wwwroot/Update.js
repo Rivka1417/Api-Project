@@ -19,8 +19,7 @@ const update = async () => {
         Email: user.email,
         Password: password.value,
         FirstName: fname.value,
-        LastName: lname.value,
-        UserId: user.userId
+        LastName: lname.value
     }
     const responsePut = await fetch(`api/users/${user.userId}`, {
         method: 'PUT',

@@ -1,4 +1,6 @@
-﻿using Entity;
+﻿using AutoMapper;
+using DTOs;
+using Entity;
 using Microsoft.AspNetCore.Mvc;
 using Service;
 
@@ -12,42 +14,20 @@ namespace hw_3.Controllers
     {
 
         readonly private ICategoryService _categoryService;
+        readonly private IMapper _mapper;
 
-        public CategoriesController(ICategoryService service)
+
+        public CategoriesController(ICategoryService service,IMapper mapper)
         {
             this._categoryService = service;
+            this._mapper = mapper;
         }
         // GET: api/<CategoriesController>
         [HttpGet]
-        public async Task<List<Category>> Get()
+        public async Task<List<CategoryDTOResponse>> Get()
         {
-            List<Category> categories = await this._categoryService.GetAllCategories();
+            List<CategoryDTOResponse> categories = this._mapper.Map< List<Category>, List<CategoryDTOResponse>> (await this._categoryService.GetAllCategories());
             return categories;
-        }
-
-        // GET api/<CategoriesController>/5
-        [HttpGet("{id}")]
-        public string Get(int id)
-        {
-            return "value";
-        }
-
-        // POST api/<CategoriesController>
-        [HttpPost]
-        public void Post([FromBody] string value)
-        {
-        }
-
-        // PUT api/<CategoriesController>/5
-        [HttpPut("{id}")]
-        public void Put(int id, [FromBody] string value)
-        {
-        }
-
-        // DELETE api/<CategoriesController>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
         }
     }
 }

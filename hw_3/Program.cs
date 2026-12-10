@@ -37,10 +37,11 @@ builder.Services.AddScoped<IOrderService, OrderService>();
 
 builder.Services.AddScoped<IPasswordService, PasswordService>();
 
-
 builder.Services.AddDbContext<MyStoreContext>(options=>options.UseSqlServer(builder.Configuration.GetConnectionString("home")),ServiceLifetime.Transient);
 
 builder.Host.UseNLog();
+
+builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
 var app = builder.Build();
 

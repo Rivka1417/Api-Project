@@ -28,14 +28,14 @@ namespace Service
             return repository.AddUser(user);
         }
 
-        public async Task<User> Login(UserLogin userLogin)
+        public async Task<User> Login(User userLogin)
         {
             return await repository.Login(userLogin);
         }
 
-        public async Task<User> UpdateUser(int id, User userToUpdate)
+        public async Task<User> UpdateUser(User userToUpdate)
         {
-            return await repository.UpdateUser(id, userToUpdate);
+            return await repository.UpdateUser(userToUpdate);
         }
     }
 }

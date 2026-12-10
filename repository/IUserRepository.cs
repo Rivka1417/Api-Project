@@ -6,7 +6,7 @@ namespace repository
     {
         User AddUser(User user);
         Task<User> GetUserById(int id);
-        Task<User> Login(UserLogin userLogin);
-        Task<User> UpdateUser(int id, User userToUpdate);
+        Task<User> Login(User userLogin);
+        Task<User> UpdateUser(User userToUpdate);
     }
 }

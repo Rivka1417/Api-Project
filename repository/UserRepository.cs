@@ -30,7 +30,7 @@ namespace repository
             return user;
         }
 
-        public async Task<User> Login(UserLogin userLogin)
+        public async Task<User> Login(User userLogin)
         {
             
             User user = await _dbContext.Users.Where(u=>u.Email==userLogin.Email&&u.Password==userLogin.Password).FirstOrDefaultAsync();
@@ -39,9 +39,9 @@ namespace repository
             return user;
         }
 
-        public async Task<User> UpdateUser(int id, User userToUpdate)
+        public async Task<User> UpdateUser(User userToUpdate)
         {
-            User user=await _dbContext.Users.FindAsync(id);
+            User user=await _dbContext.Users.FindAsync(userToUpdate.UserId);
             if (user == null)
                 return null;
             _dbContext.Entry(user).CurrentValues.SetValues(userToUpdate);

@@ -1,4 +1,6 @@
-﻿using Entity;
+﻿using AutoMapper;
+using DTOs;
+using Entity;
 using Microsoft.AspNetCore.Mvc;
 using Service;
 
@@ -11,43 +13,23 @@ namespace hw_3.Controllers
     public class OrdersController : ControllerBase
     {
         readonly private IOrderService _orderService;
+        readonly private IMapper _mapper;
 
-        public OrdersController(IOrderService service)
+
+        public OrdersController(IOrderService service,IMapper mapper)
         {
             this._orderService = service;
+            this._mapper = mapper;
         }
 
-        // GET: api/<OrdersController>
-        [HttpGet]
-        public IEnumerable<string> Get()
-        {
-            return new string[] { "value1", "value2" };
-        }
-
-        // GET api/<OrdersController>/5
-        [HttpGet("{id}")]
-        public string Get(int id)
-        {
-            return "value";
-        }
 
         // POST api/<OrdersController>
         [HttpPost]
-        public IActionResult Post([FromBody] Order order)
+        public IActionResult Post([FromBody] OrderDTORequest orderDTO)
         {
-            return CreatedAtAction(nameof(Get), this._orderService.AddOrder(order));
+            Order order = this._mapper.Map<OrderDTORequest, Order>(orderDTO);
+            return Ok(this._orderService.AddOrder(order));
         }
 
-        // PUT api/<OrdersController>/5
-        [HttpPut("{id}")]
-        public void Put(int id, [FromBody] string value)
-        {
-        }
-
-        // DELETE api/<OrdersController>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
-        }
     }
 }
