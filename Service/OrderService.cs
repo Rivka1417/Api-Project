@@ -15,6 +15,10 @@ namespace Service
             this._repository = repository;
         }
 
+        public async Task<Order> GetOrderById(int id)
+        {
+            return await _repository.GetOrderById(id);
+        }
         public Order AddOrder(Order order)
         {
             return this._repository.AddOrder(order);

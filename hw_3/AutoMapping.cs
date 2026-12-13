@@ -15,7 +15,9 @@ namespace hw_3
             CreateMap<Product, ProductDTOResponse>();
             CreateMap<Category, CategoryDTOResponse>();
             CreateMap<OrderDTORequest, Order>();
-            CreateMap<OrderItemDto, OrderItem>();
+            CreateMap<OrderItemDto, OrderItem>().ReverseMap();
+            CreateMap<Order, OrderDTOResponse>();
+
 
 
 

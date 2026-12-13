@@ -14,6 +14,14 @@ namespace repository
         {
             _dbContext = dbContext;
         }
+
+        public async Task<Order> GetOrderById(int id)
+        {
+            Order order = await _dbContext.Orders.FindAsync(id);
+            if (order == null)
+                return null;
+            return order;
+        }
         public Order AddOrder(Order order)
         {
             _dbContext.Orders.Add(order);

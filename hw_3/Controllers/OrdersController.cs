@@ -22,13 +22,25 @@ namespace hw_3.Controllers
             this._mapper = mapper;
         }
 
+        [HttpGet("{id}")]
+        public async Task<ActionResult<OrderDTOResponse>> Get(int id)
+        {
+            Order order = await _orderService.GetOrderById(id);
+            if (order != null)
+            {
+                OrderDTOResponse orderDTOResponse = _mapper.Map<Order, OrderDTOResponse>(order);
+                return Ok(orderDTOResponse);
+            }
+            return NotFound();
+        }
 
         // POST api/<OrdersController>
         [HttpPost]
-        public IActionResult Post([FromBody] OrderDTORequest orderDTO)
+        public IActionResult Post([FromBody] OrderDTORequest orderDTORequest)
         {
-            Order order = this._mapper.Map<OrderDTORequest, Order>(orderDTO);
-            return Ok(this._orderService.AddOrder(order));
+            Order order = this._mapper.Map<OrderDTORequest, Order>(orderDTORequest);
+            OrderDTOResponse orderDTOResponse= this._mapper.Map<Order,OrderDTOResponse>(this._orderService.AddOrder(order));
+            return CreatedAtAction(nameof(Get), new { id = orderDTOResponse.OrderId }, orderDTOResponse);
         }
 
     }
