@@ -47,6 +47,7 @@ DTOs (request/response records) — referenced by hw_3 only
 ```
 
 - **Request flow:** Controller receives a DTO → maps it to an entity with AutoMapper (`hw_3/AutoMapping.cs`) → calls the service → service calls the repository → controller maps the returned entity back to a response DTO. Services and repositories work only with entities, never DTOs.
+- **Layer responsibilities:** controllers only handle HTTP and DTO mapping, with no business logic; business logic goes in services; data access (`MyStoreContext`, EF queries) goes only in repositories, never in services or controllers.
 
 ### Dependency injection
 
@@ -69,6 +70,3 @@ Registrations:
 - **Password strength:** `UserService.AddUser` throws `ValidationException` (returned as `400 BadRequest`) when `PasswordService` scores the password below 2.
 - **Logging:** NLog (`hw_3/nlog.config`) writes JSON logs to `c:\tmp\logger-<date>.json` and emails Error-level logs via SMTP.
 
-## Notes
-
-- Some user-facing messages are in Hebrew.
