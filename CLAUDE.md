@@ -17,6 +17,23 @@ dotnet run --project hw_3              # run the API (http://localhost:5227, htt
 - `hw_3/hw_3.http` contains sample HTTP requests.
 - The DB connection string is `ConnectionStrings:home` in `hw_3/appsettings.json` (Windows auth to a local SQL Server, database `my_store`). The schema is database-first; there are no EF migrations.
 
+## Database access (MCP)
+
+A read-only MCP server named `mssql` is connected to the `my_store` database. Use it to check the real schema or data instead of guessing from the entity classes:
+- `list_tables`: lists all tables.
+- `describe_table`: shows a table's columns, primary key and foreign keys.
+- `read_data`: runs a single SELECT query and returns up to 200 rows.
+
+It cannot modify the database. Make data or schema changes through the app or SQL Server directly.
+
+The server's source is in `tools/MyStoreMcp` (a standalone project, not part of `hw_3.slnx`), and it's registered in `.mcp.json`. `.mcp.json` runs the built DLL, so after cloning or changing the server, build it:
+
+```bash
+dotnet build tools/MyStoreMcp -c Release
+```
+
+The connection string comes from the `MY_STORE_DB` environment variable. If it's not set, the server uses `Server=localhost;Database=my_store` with Windows auth. If the `mssql` tools are not available, the server probably hasn't been built yet.
+
 ## Architecture
 
 Layered solution; each layer is its own project and references only the one below it:

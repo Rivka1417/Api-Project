@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "mssql": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": ["tools/MyStoreMcp/bin/Release/net10.0/MyStoreMcp.dll"],
+      "env": {
+        "CONNECTION_STRING": "${MY_STORE_DB:-Server=localhost;Database=my_store;Integrated Security=True;TrustServerCertificate=True;ApplicationIntent=ReadOnly}"
+      }
+    }
+  }
+}
