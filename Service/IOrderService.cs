@@ -6,6 +6,6 @@ namespace Service
     {
         Task<Order> GetOrderById(int id);
 
-        Order AddOrder(Order order);
+        Task<Order> AddOrder(Order order);
     }
 }

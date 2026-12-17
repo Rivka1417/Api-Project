@@ -22,10 +22,10 @@ namespace repository
                 return null;
             return order;
         }
-        public Order AddOrder(Order order)
+        public async Task<Order> AddOrder(Order order)
         {
-            _dbContext.Orders.Add(order);
-            _dbContext.SaveChanges();
+            await _dbContext.Orders.AddAsync(order);
+            await _dbContext.SaveChangesAsync();
             return order;
         }
     }

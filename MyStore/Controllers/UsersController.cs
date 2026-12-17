@@ -10,7 +10,7 @@ using AutoMapper;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
-namespace hw_3.Controllers
+namespace MyStore.Controllers
 {
 
     [Route("api/[controller]")]
@@ -23,11 +23,11 @@ namespace hw_3.Controllers
 
 
 
-        public UsersController(IUserService service, ILogger<UsersController> logger,IMapper mapper)
+        public UsersController(IUserService service, ILogger<UsersController> logger, IMapper mapper)
         {
             this.userService = service;
             _logger = logger;
-            this._mapper= mapper;
+            this._mapper = mapper;
         }
 
         [HttpGet("{id}")]
@@ -36,29 +36,26 @@ namespace hw_3.Controllers
             User user = await userService.GetUserById(id);
             if (user != null)
             {
-                UserDTOResponse userDTOResponse = _mapper.Map<User,UserDTOResponse>(user);
+                UserDTOResponse userDTOResponse = _mapper.Map<User, UserDTOResponse>(user);
                 return Ok(userDTOResponse);
             }
             return NotFound();
         }
-        
+
 
         // POST api/<LoginController>
         [HttpPost]
-        public IActionResult Post([FromBody] UserDtoRequest userDtoRegister)
+        public async Task<ActionResult<UserDTOResponse>> Post([FromBody] UserDtoRequest userDtoRegister)
         {
-            try
-            {
-                User user=_mapper.Map<UserDtoRequest,User>(userDtoRegister);
-                
-                UserDTOResponse userDTOResponse=_mapper.Map<User,UserDTOResponse> (userService.AddUser(user));
 
-                return CreatedAtAction(nameof(Get),new { id = userDTOResponse.userId }, userDTOResponse );
-            }
-            catch(ValidationException e)
-            {
-                return BadRequest(e.Message);
-            }
+            User user = _mapper.Map<UserDtoRequest, User>(userDtoRegister);
+
+            if (!userService.CheckUserPassword(user))
+                return BadRequest("The password is too weak");
+
+            UserDTOResponse userDTOResponse = _mapper.Map<User, UserDTOResponse>(await userService.AddUser(user));
+
+            return CreatedAtAction(nameof(Get), new { id = userDTOResponse.userId }, userDTOResponse);
         }
 
 
@@ -66,9 +63,9 @@ namespace hw_3.Controllers
 
         public async Task<ActionResult<UserDTOResponseLogin>> Post([FromBody] UserDTOLogin userDTOLogin)
         {
-            _logger.LogInformation($"Login attempted with User Name {userDTOLogin.email} and password {userDTOLogin.password}");
+            _logger.LogInformation($"Login attempted with User Name {userDTOLogin.email}");
 
-            User user = _mapper.Map <UserDTOLogin,User> (userDTOLogin);
+            User user = _mapper.Map<UserDTOLogin, User>(userDTOLogin);
 
             UserDTOResponseLogin userDTOResponse = _mapper.Map<User, UserDTOResponseLogin>(await userService.Login(user));
             if (userDTOResponse != null)
@@ -78,12 +75,14 @@ namespace hw_3.Controllers
 
         // PUT api/<LoginController>/5
         [HttpPut("{id}")]
-        public async Task<ActionResult<UserDTOResponse>> Put(int id,[FromBody] UserDtoRequest userToUpdate)
+        public async Task<ActionResult<UserDTOResponse>> Put(int id, [FromBody] UserDtoRequest userToUpdate)
         {
-            User user=_mapper.Map<UserDtoRequest,User> (userToUpdate);
+            User user = _mapper.Map<UserDtoRequest, User>(userToUpdate);
             user.UserId = id;
+            if (!userService.CheckUserPassword(user))
+                return BadRequest("The password is too weak");
             UserDTOResponse userDTOResponse = _mapper.Map<User, UserDTOResponse>(await userService.UpdateUser(user));
-            return  Ok(userDTOResponse);
+            return Ok(userDTOResponse);
         }
     }
 }

@@ -23,10 +23,10 @@ namespace repository
 
         }
 
-        public User AddUser(User user)
+        public async Task<User> AddUser(User user)
         {
             _dbContext.Users.Add(user);
-            _dbContext.SaveChanges();
+            await _dbContext.SaveChangesAsync();
             return user;
         }
 

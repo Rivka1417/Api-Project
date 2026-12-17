@@ -2,7 +2,7 @@
 using DTOs;
 using Entity;
 
-namespace hw_3
+namespace MyStore
 {
     public class AutoMapping:Profile
     {

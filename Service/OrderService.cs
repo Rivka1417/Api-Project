@@ -19,9 +19,9 @@ namespace Service
         {
             return await _repository.GetOrderById(id);
         }
-        public Order AddOrder(Order order)
+        public async Task<Order> AddOrder(Order order)
         {
-            return this._repository.AddOrder(order);
+            return await this._repository.AddOrder(order);
         }
     }
 }

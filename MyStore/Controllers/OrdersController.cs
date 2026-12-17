@@ -6,7 +6,7 @@ using Service;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
-namespace hw_3.Controllers
+namespace MyStore.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
@@ -36,10 +36,10 @@ namespace hw_3.Controllers
 
         // POST api/<OrdersController>
         [HttpPost]
-        public IActionResult Post([FromBody] OrderDTORequest orderDTORequest)
+        public async Task<IActionResult> Post([FromBody] OrderDTORequest orderDTORequest)
         {
             Order order = this._mapper.Map<OrderDTORequest, Order>(orderDTORequest);
-            OrderDTOResponse orderDTOResponse= this._mapper.Map<Order,OrderDTOResponse>(this._orderService.AddOrder(order));
+            OrderDTOResponse orderDTOResponse= this._mapper.Map<Order,OrderDTOResponse>(await this._orderService.AddOrder(order));
             return CreatedAtAction(nameof(Get), new { id = orderDTOResponse.OrderId }, orderDTOResponse);
         }
 
