@@ -70,7 +70,7 @@ namespace MyStore.Controllers
             UserDTOResponseLogin userDTOResponse = _mapper.Map<User, UserDTOResponseLogin>(await userService.Login(user));
             if (userDTOResponse != null)
                 return CreatedAtAction(nameof(Get), new { id = userDTOResponse.userId }, userDTOResponse);
-            return NotFound("שם משתמש או סיסמא אינם נכונים");
+            return NotFound("Username or password is incorrect");
         }
 
         // PUT api/<LoginController>/5

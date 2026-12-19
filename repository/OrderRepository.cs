@@ -24,7 +24,7 @@ namespace repository
         }
         public async Task<Order> AddOrder(Order order)
         {
-            await _dbContext.Orders.AddAsync(order);
+            _dbContext.Orders.Add(order);
             await _dbContext.SaveChangesAsync();
             return order;
         }
