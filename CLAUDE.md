@@ -46,6 +46,8 @@ The connection string comes from the `MY_STORE_DB` environment variable. If it's
 
 The test database is `my_store_test` (connection string from the `MY_STORE_TEST_DB` environment variable, default `Server=localhost` with Windows auth). `DatabaseFixture` creates it from `MyStoreContext` with `EnsureCreated()`, seeds one category with two products, and deletes it at the end; the real `my_store` database is never touched. Every test class that uses it must have `[Collection(DatabaseCollection.Name)]`, and each test creates its own data (use `TestData.UniqueEmail()`), so tests don't depend on each other.
 
+Existing files in `MyStore.Tests` must not be changed, deleted or moved; new tests go in new files. A `PreToolUse` hook (`.claude/hooks/protect-existing-tests.ps1`, registered in `.claude/settings.json`) enforces this.
+
 ## Architecture
 
 Layered solution; each layer is its own project and references only the one below it:
