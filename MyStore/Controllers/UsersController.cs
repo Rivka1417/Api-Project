@@ -82,6 +82,8 @@ namespace MyStore.Controllers
             if (!userService.CheckUserPassword(user))
                 return BadRequest("The password is too weak");
             UserDTOResponse userDTOResponse = _mapper.Map<User, UserDTOResponse>(await userService.UpdateUser(user));
+            if (userDTOResponse == null)
+                return NotFound();
             return Ok(userDTOResponse);
         }
     }

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using Entity;
+using Microsoft.EntityFrameworkCore;
 using repository.Entity;
 
 namespace repository
@@ -17,9 +18,8 @@ namespace repository
 
         public async Task<Order> GetOrderById(int id)
         {
-            Order order = await _dbContext.Orders.FindAsync(id);
-            if (order == null)
-                return null;
+            Order order = await _dbContext.Orders.Include(order=>order.OrderItems)
+                .FirstOrDefaultAsync(order=>order.OrderId == id);
             return order;
         }
         public async Task<Order> AddOrder(Order order)
