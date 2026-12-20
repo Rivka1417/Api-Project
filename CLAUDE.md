@@ -4,13 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-ASP.NET Core Web API (.NET 10) for a small store (users, products, categories, orders), backed by SQL Server via EF Core, with a static HTML/JS front end in `MyStore/wwwroot`. There is no test project.
+ASP.NET Core Web API (.NET 10) for a small store (users, products, categories, orders), backed by SQL Server via EF Core, with a static HTML/JS front end in `MyStore/wwwroot`. Tests are in `MyStore.Tests` (see Testing below).
 
 ## Commands
 
 ```bash
 dotnet build MyStore.slnx              # build all projects
 dotnet run --project MyStore           # run the API (http://localhost:5227, https://localhost:7029)
+dotnet test MyStore.slnx               # run all tests (integration tests need local SQL Server)
+dotnet test MyStore.slnx --filter "FullyQualifiedName~UnitTests"   # unit tests only, no database
 ```
 
 - In Development, Swagger UI is served at `/swagger` (backed by `/openapi/v1.json`).
@@ -33,6 +35,16 @@ dotnet build tools/MyStoreMcp -c Release
 ```
 
 The connection string comes from the `MY_STORE_DB` environment variable. If it's not set, the server uses `Server=localhost;Database=my_store` with Windows auth. If the `mssql` tools are not available, the server probably hasn't been built yet.
+
+## Testing
+
+`MyStore.Tests` uses xUnit and Moq:
+
+- **`UnitTests/`**: services (mocked repositories) and controllers (mocked services). Controllers use the real `AutoMapping` profile via `TestMapper.Create()`, not a mocked `IMapper`. No database needed.
+- **`IntegrationTests/Repositories/`**: repositories against a real SQL Server test database.
+- **`IntegrationTests/Api/`**: real HTTP requests to the API through `MyStoreApiFactory` (`WebApplicationFactory<Program>`), against the same test database. The factory removes logging providers, so NLog writes no files and sends no emails during tests.
+
+The test database is `my_store_test` (connection string from the `MY_STORE_TEST_DB` environment variable, default `Server=localhost` with Windows auth). `DatabaseFixture` creates it from `MyStoreContext` with `EnsureCreated()`, seeds one category with two products, and deletes it at the end; the real `my_store` database is never touched. Every test class that uses it must have `[Collection(DatabaseCollection.Name)]`, and each test creates its own data (use `TestData.UniqueEmail()`), so tests don't depend on each other.
 
 ## Architecture
 

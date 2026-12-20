@@ -1,6 +1,6 @@
 ---
 name: add-endpoint
-description: Add a new REST API endpoint to MyStore (ASP.NET Core) end-to-end — DTO, AutoMapper map, repository, service, controller and DI — with async/await throughout. Use when asked to add, create or write an endpoint, route, API action or CRUD operation for users, products, categories, orders or a new resource.
+description: Add a new REST API endpoint to MyStore (ASP.NET Core) end-to-end — DTO, AutoMapper map, repository, service, controller, DI and tests — with async/await throughout. Use when asked to add, create or write an endpoint, route, API action or CRUD operation for users, products, categories, orders or a new resource.
 ---
 
 # Add a REST endpoint to MyStore
@@ -166,12 +166,23 @@ builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 ```
 
-## 6. Verify
+## 6. Write tests — `MyStore.Tests/`
+
+Follow the existing tests (see "Testing" in `CLAUDE.md`); name tests `Method_Scenario_ExpectedResult` and use Arrange/Act/Assert.
+
+- **Service unit test** in `UnitTests/Services/` when the service has logic (mock the repository with Moq).
+- **Controller unit test** in `UnitTests/Controllers/`: mock the service, use `TestMapper.Create()`, and assert each status code (e.g. `200` + DTO, `404`, `400`, `201` `CreatedAtAction`).
+- **Repository integration test** in `IntegrationTests/Repositories/` for every new query (real test database).
+- **API integration test** in `IntegrationTests/Api/`: send the real HTTP request with the `HttpClient` from `MyStoreApiFactory` and assert the status code and body.
+- Integration test classes need `[Collection(DatabaseCollection.Name)]` and must create their own data (`TestData.UniqueEmail()`).
+
+## 7. Verify
 
 - Run `dotnet build MyStore.slnx` and fix every error and every new warning.
-- To try the endpoint: `dotnet run --project MyStore`, open `/swagger` and send a request to the new endpoint. Do not add samples to `MyStore.http`; this project tests manually through Swagger.
+- Run `dotnet test MyStore.slnx`; every new test must pass. If a test shows existing code is wrong, report it to the user instead of changing the test to match.
+- To try the endpoint by hand: `dotnet run --project MyStore`, open `/swagger` and send a request to the new endpoint. Do not add samples to `MyStore.http`; this project tests manually through Swagger.
 
-## 7. Checklist before you finish
+## 8. Checklist before you finish
 
 - [ ] DTO records (request + response)
 - [ ] AutoMapper maps
@@ -179,5 +190,6 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 - [ ] Service interface + implementation
 - [ ] Controller action: correct verb, route, status codes, `[ProducesResponseType]`
 - [ ] DI registration (new resource only)
-- [ ] `dotnet build` passes
+- [ ] Unit tests (controller, and service if it has logic) and integration tests (repository + API)
+- [ ] `dotnet build` passes and `dotnet test` passes
 - [ ] Clean-code rule followed: `private readonly` fields, meaningful names, no unused `using`s or dead code
